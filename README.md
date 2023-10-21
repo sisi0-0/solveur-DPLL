@@ -1,2 +1,0 @@
-# Ocaml-Logique
-
