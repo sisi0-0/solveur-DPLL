@@ -82,8 +82,41 @@ let rec solveur_split clauses interpretation =
       ce littéral ;
     - sinon, lève une exception `Failure "pas de littéral pur"' *)
 let pur clauses =
-  (* à compléter *)
-  0
+  let list_propos=ensemble_propos clauses [] 
+  in let rec aux l =
+       match l with
+       |[] -> failwith "pas de litteral pur"
+       |a::r -> if(not(findOpposite a list_propos)) then a else aux r;
+  in aux list_propos;
+;;
+
+let rec ensemble_propos ll acc' =
+  match ll with 
+  |[] -> acc'
+  |a::r -> ensemble_propos r (union_sorted a acc')
+;;
+
+let rec findOpposite x l=
+  match l with 
+  | [] -> false
+  | a::r -> if a=(-x) then true else if(-x) < a then findOpposite x r
+  else false
+;;
+
+let rec insert x l =
+  match l with 
+  | [] -> [x]
+  | a::r -> 
+      if (x<a) then x::l 
+      else if (x=a) then l
+      else a::(insert x r)
+;;
+
+let rec union_sorted l1 l2 =
+  match l1 with 
+  | [] -> l2
+  | a::r -> insert a  (union_sorted r l2)
+;;
 
 (* unitaire : int list list -> int
     - si `clauses' contient au moins une clause unitaire, retourne
