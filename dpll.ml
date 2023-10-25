@@ -47,12 +47,27 @@ let coloriage = [
 
 (* ----------------------------------------------------------- *)
 
+let rec remove x l=
+match l with 
+|[] -> []
+|a::r -> if(a==x) then r else a::(remove x r)
+;;
 (* simplifie : int -> int list list -> int list list 
    applique la simplification de l'ensemble des clauses en mettant
    le littéral l à vrai *)
-let simplifie l clauses =
-  (* à compléter *)
-  []
+
+let rec simplifie l clauses =
+  match clauses with 
+  | []->clauses
+  | a::r -> if mem l a then simplifie l r else
+            if mem (-l) a then (remove (-l) a)::(simplifie l r)
+            else a::(simplifie l r)
+
+;;
+
+
+  
+  
 
 (* solveur_split : int list list -> int list -> int list option
    exemple d'utilisation de `simplifie' *)
@@ -71,38 +86,19 @@ let rec solveur_split clauses interpretation =
   | _    -> branche
 
 (* tests *)
-(* let () = print_modele (solveur_split systeme []) *)
-(* let () = print_modele (solveur_split coloriage []) *)
+(*let () = print_modele (solveur_split systeme []) ;;
+let () = print_modele (solveur_split coloriage []) ;;
+print_newline();;*)
 
 (* solveur dpll récursif *)
 (* ----------------------------------------------------------- *)
 
-(* pur : int list list -> int
-    - si `clauses' contient au moins un littéral pur, retourne
-      ce littéral ;
-    - sinon, lève une exception `Failure "pas de littéral pur"' *)
-let pur clauses =
-  let list_propos=ensemble_propos clauses [] 
-  in let rec aux l =
-       match l with
-       |[] -> failwith "pas de litteral pur"
-       |a::r -> if(not(findOpposite a list_propos)) then a else aux r;
-  in aux list_propos;
-;;
 
-let rec ensemble_propos ll acc' =
-  match ll with 
-  |[] -> acc'
-  |a::r -> ensemble_propos r (union_sorted a acc')
-;;
+(*fonctions auxilliares de pur*)
 
-let rec findOpposite x l=
-  match l with 
-  | [] -> false
-  | a::r -> if a=(-x) then true else if(-x) < a then findOpposite x r
-  else false
-;;
-
+(* insert : int -> int list -> int list 
+    - retourne une liste triée  en insérant x dans la liste l (supposée trier)
+    *)
 let rec insert x l =
   match l with 
   | [] -> [x]
@@ -110,33 +106,106 @@ let rec insert x l =
       if (x<a) then x::l 
       else if (x=a) then l
       else a::(insert x r)
-;;
+
+
+(*union_sorted : int list -> int list -> int list
+    - retourne une liste d'une fusion de deux listes , triée.
+    *)
 
 let rec union_sorted l1 l2 =
   match l1 with 
   | [] -> l2
   | a::r -> insert a  (union_sorted r l2)
+
+(*isPresent : teste si x est present dans la liste l qui est supposée trier
+   *)
+let rec isPresent x l=
+  match l with 
+  | [] -> false
+  | a::r -> if a=x then true else if (x<a) then false
+  else isPresent x r
+
+
+
+
+(* ensemble_propos : int list list ->int list 
+    -retourne un ensemble de propositions qui apparait dans les clauses . 
+    - l'ensemble retourné est une liste triée et sans répétition.
+  *)
+
+let rec ensemble_propos ll acc' =
+  match ll with 
+  |[] -> acc'
+  |a::r -> ensemble_propos r (union_sorted a acc')
+
+
+
+
+(* pur : int list list -> int
+    - si `clauses' contient au moins un littéral pur, retourne
+      ce littéral ;
+    - sinon, lève une exception `Failure "pas de littéral pur"' *)  
+
+let pur clauses =
+  let list_propos=ensemble_propos clauses [] 
+  in let rec aux l =
+       match l with
+       |[] -> failwith "pas de litteral pur"
+       |a::r -> if(isPresent (-a) list_propos) then aux r else a
+  in aux list_propos
 ;;
+
+(*let ()=Printf.printf "Test pur sur exemple 7_2 : %d \n" (pur exemple_7_2)
+let ()=Printf.printf "Test pur sur exemple 7_4 : %d \n" (pur exemple_7_4)
+let ()=Printf.printf "Test pur sur exemple 7_8 : %d \n" (pur exemple_7_8)
+let ()=Printf.printf "Test pur sur exemple 3_12 : %d \n" (pur exemple_3_12)*)
+
+
 
 (* unitaire : int list list -> int
     - si `clauses' contient au moins une clause unitaire, retourne
       le littéral de cette clause unitaire ;
     - sinon, lève une exception `Not_found' *)
-let unitaire clauses =
-  (* à compléter *)
-  0
+let rec unitaire clauses =
+match clauses with
+  | [] -> raise Not_found
+  | [[a]] -> a
+  | h::t -> if List.length h = 1 then (List.nth h 0) else (unitaire t)
+
+(*unitaire exemple_7_2;;*)
+  
 
 (* solveur_dpll_rec : int list list -> int list -> int list option *)
 let rec solveur_dpll_rec clauses interpretation =
-  (* à compléter *)
-  None
+  if clauses=[] then Some interpretation else
+  if List.mem [] clauses then None else
+  let l=
+  try (unitaire clauses) with 
+  | Not_found -> try (pur clauses) with 
+                |Failure _ -> List.hd(List.hd clauses)
+  
+  in let branche=solveur_dpll_rec (simplifie l clauses) (l::interpretation) in
+  match branche with 
+  | None -> solveur_dpll_rec (simplifie (-l) clauses) ((-l)::interpretation)
+  | _ -> branche
+  
+;;
+
+
+
+
 
 
 (* tests *)
 (* ----------------------------------------------------------- *)
-(* let () = print_modele (solveur_dpll_rec systeme []) *)
-(* let () = print_modele (solveur_dpll_rec coloriage []) *)
-
+(*print_string "test pour dpll_rec";;
+print_newline();;
+let () = print_modele (solveur_dpll_rec systeme []) ;;
+let () = print_modele (solveur_dpll_rec coloriage []) ;;
+print_newline();;
+*)
 let () =
   let clauses = Dimacs.parse Sys.argv.(1) in
   print_modele (solveur_dpll_rec clauses [])
+;;
+  
