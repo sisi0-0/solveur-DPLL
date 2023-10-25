@@ -175,6 +175,7 @@ match clauses with
 (*unitaire exemple_7_2;;*)
   
 
+
 (* solveur_dpll_rec : int list list -> int list -> int list option *)
 let rec solveur_dpll_rec clauses interpretation =
   if clauses=[] then Some interpretation else

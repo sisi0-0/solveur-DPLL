@@ -8,9 +8,9 @@ Date limite: 3 novembre 2023, 23h59
 
 Identité
 --------
-Nombre de binôme: **à remplir**
-Nom, prénom 1: **à remplir**
-Nom, prénom 2: **à remplir**
+Nombre de binôme: 20
+Nom, prénom 1: DJONI LUTALA MAVUA, Anaïs
+Nom, prénom 2: YIN , Sisi
 
 
 Questions sur votre code
@@ -42,8 +42,14 @@ Questions sur votre code
    écrite vous-mêmes.) Expliquez en quelques phrases en français
    comment ces fonctions auxiliaires sont utilisées dans votre
    implémentation de la fonction `unitaire`.
+       
 
-**à remplir**
+Pour l'implémentation de `unitaire`, nous avons utilisé deux fonctions auxiliaires :
+`List.length` et `List.nth`. Les clauses étant représenté par des `int list list` un 
+pattern matching est fait et lors de la condition qui dit qu'une liste est non vide, 
+alors on recupère la longueur de la sous liste d'en-tête avec `List.length` si cette
+longueur vaut 1, alors on a trouvé notre clause unitaire et on retourne la valeur de la 
+clause avec la seconde fonction auxiliaire, à savoir `List.nth`.
 
 ---
 
