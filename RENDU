@@ -19,7 +19,7 @@ Questions sur votre code
    et que ensuite `./dpll sudoku-4x4.cnf` donne la réponse attendue (voir
    fichier README) ?
 
-**à remplir**
+** oui ,on a testé ./dpll sudoku-4x4.cnf et ça a donnée la reponse attendue**
 
 ---
 
@@ -30,7 +30,18 @@ Questions sur votre code
    - Si non, expliquez en quelques phrases en français comment
      fonctionne votre implémentation de `simplifie`.
 
-**à remplir**
+** oui , notre fonction simplifie parcourt tous les clauses , 
+pour Chaque clause on verifie :
+si litteral l existe 
+    si oui , on enlève la clause qui le contient  de la liste clauses ,
+    sinon on teste s'il existe (-l) : 
+        si oui on utilise filter_map pour obtenir une clause sans (-l) 
+S'il n'existe ni l ni (-l) alors on fait rien .
+
+Pour les 2 derniers cas , on ajoute la clause au debut des clauses de retour;
+
+
+**
 
 ---
 
@@ -58,7 +69,10 @@ clause avec la seconde fonction auxiliaire, à savoir `List.nth`.
    quelques phrases en français comment ces fonctions auxiliaires sont
    utilisées dans votre implémentation de la fonction `pur`.
 
-**à remplir**
+**
+
+
+**
 
 ---
 
