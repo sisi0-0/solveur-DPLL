@@ -122,9 +122,12 @@ let rec union_sorted l1 l2 =
     - si `clauses' contient au moins une clause unitaire, retourne
       le littéral de cette clause unitaire ;
     - sinon, lève une exception `Not_found' *)
-let unitaire clauses =
-  (* à compléter *)
-  0
+ let rec unitaire clauses = match clauses with
+    | [] -> raise Not_found
+    | [[a]] -> a
+    | h::t -> if List.length h = 1 then List.nth h 0 else unitaire t;;
+    unitaire exemple_7_2;;
+
 
 (* solveur_dpll_rec : int list list -> int list -> int list option *)
 let rec solveur_dpll_rec clauses interpretation =
