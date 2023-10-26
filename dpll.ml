@@ -47,26 +47,22 @@ let coloriage = [
 
 (* ----------------------------------------------------------- *)
 
-let rec remove x l=
-match l with 
-|[] -> []
-|a::r -> if(a==x) then r else a::(remove x r)
-;;
+let rec remove a l = match l with 
+| [] -> [];
+| h::t -> if h=a then t
+    else h::(remove a t);;
+
+
 (* simplifie : int -> int list list -> int list list 
    applique la simplification de l'ensemble des clauses en mettant
    le littéral l à vrai *)
 
-let rec simplifie l clauses =
-  match clauses with 
-  | []->clauses
-  | a::r -> if mem l a then simplifie l r else
-            if mem (-l) a then (remove (-l) a)::(simplifie l r)
-            else a::(simplifie l r)
+let rec simplifie l clause = match clause with 
+| [] ->[]
+| h::t -> if List.mem l h then simplifie l t
+    else if List.mem (-l) h then (remove (-l) h)::(simplifie l t)
+    else h::(simplifie l t) ;;
 
-;;
-
-
-  
   
 
 (* solveur_split : int list list -> int list -> int list option
