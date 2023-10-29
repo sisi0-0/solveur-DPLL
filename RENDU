@@ -31,15 +31,10 @@ Questions sur votre code
      fonctionne votre implémentation de `simplifie`.
 
 ** oui , notre fonction simplifie parcourt tous les clauses , 
-pour Chaque clause on verifie :
-si litteral l existe 
-    si oui , on enlève la clause qui le contient  de la liste clauses ,
-    sinon on teste s'il existe (-l) : 
-        si oui on utilise filter_map pour obtenir une clause sans (-l) 
-S'il existe ni l ni (-l) alors on fait rien .
-
-Pour les 2 derniers cas , on ajoute la clause au debut des clauses de retour;
-
+pour Chaque clause on fait :
+si litteral l existe on enlève la clause qui le contient de clauses ,
+    sinon on teste si (-l) existe dans la clause ,on utilise filter_map pour obtenir une clause sans (-l) 
+        sinon on fait rien 
 
 **
 
@@ -56,11 +51,11 @@ Pour les 2 derniers cas , on ajoute la clause au debut des clauses de retour;
        
 
 Pour l'implémentation de `unitaire`, nous avons utilisé deux fonctions auxiliaires :
-`List.length` et `List.nth`. Les clauses étant représenté par des `int list list` un 
+`List.length` , `List.nth` et 'List.hd'. Les clauses étant représenté par des `int list list` un 
 pattern matching est fait et lors de la condition qui dit qu'une liste est non vide, 
 alors on recupère la longueur de la sous liste d'en-tête avec `List.length` si cette
 longueur vaut 1, alors on a trouvé notre clause unitaire et on retourne la valeur de la 
-clause avec la seconde fonction auxiliaire, à savoir `List.nth`.
+clause avec la derniere fonction auxiliaire, à savoir `List.hd`.
 
 ---
 
@@ -69,8 +64,13 @@ clause avec la seconde fonction auxiliaire, à savoir `List.nth`.
    quelques phrases en français comment ces fonctions auxiliaires sont
    utilisées dans votre implémentation de la fonction `pur`.
 
-**
-
+** Les fonctions auxiliaires écrites sont 'ensemble_propos : int list list ->int list 'et  
+'rechercheDicho:int->int->bool' 
+La fonction 'pur' construit tout d'abord un ensemble de proposition qui sont des propositions 
+qui apparait au moins un fois dans les clauses à l'aide de 'ensemble_propos'. 
+Puis il va tester pour chaque element de l'ensemble 
+s'il existe un opposé dans l'ensemble avec 'rechercheDicho' alors il leve une exception 
+Sinon il renvoie l'element .
 
 **
 
@@ -79,8 +79,13 @@ clause avec la seconde fonction auxiliaire, à savoir `List.nth`.
 4. Donnez un exemple d'une formule pour laquelle les deux fonctions
    `solveur_split` et `solveur_dpll_rec` ont un comportement
    différent, et expliquez les différences entre ces deux fonctions.
-
-**à remplir**
+   
+    **avec l'exemple de coloriage , ils ont un comportement différent 
+   .La difference entre ces deux fonctions est sur le choix de variable
+   , le solveur_split choisit le premier element de la premiere clause 
+   alors que solveur_dpll_rec choisit un unitaire, 
+   un pur ou un proposition de la clause de longeur minimal 
+   avant de proceder la simplification d'une clause**
 
 ---
 
