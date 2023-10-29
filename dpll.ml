@@ -47,23 +47,20 @@ let coloriage = [
 
 (* ----------------------------------------------------------- *)
 
-let rec remove x l=
-match l with 
-|[] -> []
-|a::r -> if(a==x) then r else a::(remove x r)
-;;
+
 (* simplifie : int -> int list list -> int list list 
    applique la simplification de l'ensemble des clauses en mettant
    le littéral l à vrai *)
 
 let rec simplifie l clauses =
-  match clauses with 
-  | []->clauses
-  | a::r -> if mem l a then simplifie l r else
-            if mem (-l) a then (remove (-l) a)::(simplifie l r)
-            else a::(simplifie l r)
+  let rec aux clauses' acc=
+    match clauses' with 
+    | []->acc
+    | a::r -> if mem l a then aux r acc else
+              if mem (-l) a then aux r ((filter_map (fun x -> if( x=(-l) ) then None else Some x)  a )::acc)
+              else aux r (a::acc) 
 
-;;
+            in aux clauses []
 
 
   
@@ -96,35 +93,37 @@ print_newline();;*)
 
 (*fonctions auxilliares de pur*)
 
-(* insert : int -> int list -> int list 
-    - retourne une liste triée  en insérant x dans la liste l (supposée trier)
-    *)
-let rec insert x l =
-  match l with 
-  | [] -> [x]
-  | a::r -> 
-      if (x<a) then x::l 
-      else if (x=a) then l
-      else a::(insert x r)
-
 
 (*union_sorted : int list -> int list -> int list
     - retourne une liste d'une fusion de deux listes , triée.
-    *)
+    =teta() *)
+  
 
-let rec union_sorted l1 l2 =
-  match l1 with 
-  | [] -> l2
-  | a::r -> insert a  (union_sorted r l2)
+  let union_sorted l1 l2 =
+    let rec aux l1 l2 acc =
+      match (l1,l2) with 
+      |([],[])-> List.rev acc
+      |([],_) -> List.rev_append acc l2
+      |(_,[])->List.rev_append acc l1
+      |(a1::r1,a2::r2)-> if a1<a2 then aux r1 l2 (a1::acc)
+          else if a1>a2 then aux l1 r2 (a2::acc)
+          else aux r1 r2 (a1::acc)
+    in aux l1 l2 []
+     
 
-(*isPresent : teste si x est present dans la liste l qui est supposée trier
+(*rechercheDicho : int ->int list-> bool
+ fonction teste si x est present dans la liste l triée
+ retourne true sinon false
    *)
-let rec isPresent x l=
-  match l with 
-  | [] -> false
-  | a::r -> if a=x then true else if (x<a) then false
-  else isPresent x r
-
+let rechercheDicho x l=
+  let rec aux d f =
+    if f<=d then false else 
+    let m= (d+f)/2 in 
+    let tmp=List.nth l m in 
+    if tmp = x then true 
+    else if x<tmp then aux d (m-1)
+    else aux (m+1) f
+  in aux 0 (List.length l)
 
 
 
@@ -133,11 +132,11 @@ let rec isPresent x l=
     - l'ensemble retourné est une liste triée et sans répétition.
   *)
 
+  
 let rec ensemble_propos ll acc' =
   match ll with 
   |[] -> acc'
   |a::r -> ensemble_propos r (union_sorted a acc')
-
 
 
 
@@ -146,12 +145,13 @@ let rec ensemble_propos ll acc' =
       ce littéral ;
     - sinon, lève une exception `Failure "pas de littéral pur"' *)  
 
+
 let pur clauses =
   let list_propos=ensemble_propos clauses [] 
   in let rec aux l =
        match l with
        |[] -> failwith "pas de litteral pur"
-       |a::r -> if(isPresent (-a) list_propos) then aux r else a
+       |a::r -> if(rechercheDicho (-a) list_propos) then aux r else a
   in aux list_propos
 ;;
 
@@ -170,24 +170,46 @@ let rec unitaire clauses =
 match clauses with
   | [] -> raise Not_found
   | [[a]] -> a
-  | h::t -> if List.length h = 1 then (List.nth h 0) else (unitaire t)
+  | h::t -> if List.length h = 1 then (List.hd h) else (unitaire t)
 
 (*unitaire exemple_7_2;;*)
-  
 
+(*find_clause_min_length : int list list -> int list 
+   fonction retourne la premiere clause de taille 2
+   ou la clause de taille minimale*)
+let rec find_clause_min_length clauses clause=
+    match clauses with 
+    | [] -> clause
+    | a::r -> let length = List.length a in 
+          if length = 2 then a 
+          else if length < List.length clause
+            then find_clause_min_length r a
+          else
+            find_clause_min_length r clause
+
+
+
+(*choix_p -> int list list -> int 
+   fonction qui retourne le premier element de la clause de taille minimale*)
+let choix_p clauses =
+  List.hd(find_clause_min_length (List.tl clauses) (List.hd clauses)) 
+  
 
 (* solveur_dpll_rec : int list list -> int list -> int list option *)
 let rec solveur_dpll_rec clauses interpretation =
-  if clauses=[] then Some interpretation else
-  if List.mem [] clauses then None else
+  if clauses=[] then Some interpretation 
+  else
+  if List.mem [] clauses then None 
+  else
+
   let l=
   try (unitaire clauses) with 
   | Not_found -> try (pur clauses) with 
-                |Failure _ -> List.hd(List.hd clauses)
-  
-  in let branche=solveur_dpll_rec (simplifie l clauses) (l::interpretation) in
+                |Failure _ -> (choix_p clauses)
+  in 
+  let branche=solveur_dpll_rec (simplifie l clauses) (l::interpretation) in
   match branche with 
-  | None -> solveur_dpll_rec (simplifie (-l) clauses) ((-l)::interpretation)
+  | None ->solveur_dpll_rec (simplifie (-l) clauses) ((-l)::interpretation)
   | _ -> branche
   
 ;;
@@ -203,8 +225,8 @@ let rec solveur_dpll_rec clauses interpretation =
 print_newline();;
 let () = print_modele (solveur_dpll_rec systeme []) ;;
 let () = print_modele (solveur_dpll_rec coloriage []) ;;
-print_newline();;
-*)
+print_newline();;*)
+
 let () =
   let clauses = Dimacs.parse Sys.argv.(1) in
   print_modele (solveur_dpll_rec clauses [])
