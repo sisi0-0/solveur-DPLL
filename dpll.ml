@@ -63,8 +63,7 @@ let rec simplifie l clauses =
             in aux clauses []
 
 
-  
-  
+
 
 (* solveur_split : int list list -> int list -> int list option
    exemple d'utilisation de `simplifie' *)
