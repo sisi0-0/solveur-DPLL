@@ -49,14 +49,14 @@ si litteral l existe on enlève la clause qui le contient de clauses ,
    comment ces fonctions auxiliaires sont utilisées dans votre
    implémentation de la fonction `unitaire`.
        
-
+**
 Pour l'implémentation de `unitaire`, nous avons utilisé deux fonctions auxiliaires :
 `List.length` , `List.nth` et 'List.hd'. Les clauses étant représenté par des `int list list` un 
 pattern matching est fait et lors de la condition qui dit qu'une liste est non vide, 
 alors on recupère la longueur de la sous liste d'en-tête avec `List.length` si cette
 longueur vaut 1, alors on a trouvé notre clause unitaire et on retourne la valeur de la 
 clause avec la derniere fonction auxiliaire, à savoir `List.hd`.
-
+**
 ---
 
 3. Pour l'implémentation de `pur`, quelles sont les fonctions
